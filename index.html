@@ -2,9 +2,9 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sijie Wang · VisualSJ</title>
-  <meta name="description" content="Lead developer of Cocos Creator 3.x tooling. Building Harbors — a local-first multi-agent workbench." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Sijie Wang · VisualSJ — 3D Viewport</title>
+  <meta name="description" content="Interactive 3D viewport playground. Lead developer of Cocos Creator 3.x tooling. Building Harbors." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
   <script>
@@ -18,235 +18,117 @@
   </script>
 </head>
 <body>
-  <canvas id="harbor-canvas" aria-hidden="true"></canvas>
+  <canvas id="scene-canvas" aria-label="Interactive 3D scene"></canvas>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#top" class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>VisualSJ</span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="#building">Building</a>
-        <a href="#opensource">Open Source</a>
-        <a href="https://github.com/VisualSJ" target="_blank" rel="noreferrer">GitHub ↗</a>
-        <button id="cmd-trigger" class="icon-btn cmd-pill" type="button" aria-label="Open command palette">
-          <span>⌘K</span>
-        </button>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle theme">
-          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-      </nav>
+  <!-- Floating Top Navigation -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="beacon-dot" aria-hidden="true"></span>
+      <span class="brand-name">VisualSJ</span>
+      <span class="brand-badge">VIEWPORT</span>
+    </div>
+
+    <div class="hud-actions">
+      <a class="hud-link" href="https://itharbors.github.io" target="_blank" rel="noreferrer">itharbors ↗</a>
+      <a class="hud-link" href="https://github.com/VisualSJ" target="_blank" rel="noreferrer">GitHub ↗</a>
+      <button id="cmd-trigger" class="hud-btn mono" type="button" aria-label="Command palette">⌘K</button>
+      <button id="theme-toggle" class="hud-btn" type="button" aria-label="Toggle theme" title="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l1.41-1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <main id="top" class="container">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="status-chip">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>XIAMEN · CHINA</span>
-          <span class="sep">/</span>
-          <span id="cursor-coords" class="coords">x:000 y:000</span>
-        </div>
+  <!-- Corner Interactive 3D Orientation Gizmo -->
+  <div class="gizmo-wrap" title="Click X / Y / Z axis to snap camera">
+    <canvas id="gizmo-canvas" width="112" height="112"></canvas>
+    <span class="gizmo-label">GIZMO</span>
+  </div>
 
-        <h1>Sijie Wang <span class="handle">@VisualSJ</span></h1>
-        <p class="lead">
-          Game engine &amp; editor tooling engineer. Lead developer of
-          <strong>Cocos Creator 3.x</strong> tooling, currently building
-          <strong>Harbors</strong> and open-source developer tools under
-          <a href="https://github.com/itharbors" target="_blank" rel="noreferrer">itharbors</a>.
-        </p>
+  <!-- Minimal Identity Overlay (bottom-left) -->
+  <section class="identity-hud">
+    <div class="loc-pill">
+      <span class="pulse-green" aria-hidden="true"></span>
+      <span>XIAMEN, CHINA</span>
+      <span class="sep">·</span>
+      <span id="fps-readout">60 FPS</span>
+    </div>
+    <h1>Sijie Wang <span>@VisualSJ</span></h1>
+    <p class="bio">
+      Lead developer of <strong>Cocos Creator 3.x</strong> tooling.<br />
+      Building <strong>Harbors</strong> under <a href="https://github.com/itharbors" target="_blank" rel="noreferrer">itharbors</a>.
+    </p>
+    <div class="quick-nodes" aria-label="Focus 3D node">
+      <button class="node-pill" data-focus="harbors" type="button"><i style="--c:#38bdf8"></i>harbors</button>
+      <button class="node-pill" data-focus="itharbors" type="button"><i style="--c:#818cf8"></i>itharbors</button>
+      <button class="node-pill" data-focus="cocos" type="button"><i style="--c:#34d399"></i>cocos</button>
+      <button class="node-pill" data-focus="cocos2d" type="button"><i style="--c:#fbbf24"></i>cocos2d</button>
+      <button class="node-pill" data-focus="electron" type="button"><i style="--c:#c084fc"></i>electron-utils</button>
+    </div>
+    <p class="hint">Drag to orbit · Scroll to zoom · Click 3D nodes or axes · <kbd>⌘K</kbd></p>
+  </section>
 
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/itharbors/harbors" target="_blank" rel="noreferrer">
-            Explore Harbors
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="btn btn-secondary" href="https://github.com/VisualSJ" target="_blank" rel="noreferrer">
-            GitHub Profile
-          </a>
-          <button id="copy-bio-btn" class="btn btn-ghost" type="button">
-            Copy Bio
-          </button>
-        </div>
+  <!-- Selected Node Inspector Drawer (top-left/mid-right on click) -->
+  <aside id="node-card" class="node-card" hidden>
+    <div class="node-card-head">
+      <span id="nc-badge" class="nc-badge">NODE</span>
+      <button id="nc-close" class="nc-close" type="button" aria-label="Close">×</button>
+    </div>
+    <h2 id="nc-title">harbors</h2>
+    <p id="nc-desc"></p>
+    <div id="nc-tags" class="nc-tags"></div>
+    <div class="nc-actions">
+      <a id="nc-link" class="nc-primary" href="#" target="_blank" rel="noreferrer">Open on GitHub ↗</a>
+      <button id="nc-reset" class="nc-secondary" type="button">Reset View</button>
+    </div>
+  </aside>
 
-        <p class="hint">
-          Move cursor to inspect the coordinate grid · Click canvas to send a harbor beacon · Press <kbd>⌘K</kbd> for commands
-        </p>
+  <!-- Bottom-Right Viewport Controls & Toggleable Mini Inspector -->
+  <div class="viewport-dock">
+    <div id="inspector-panel" class="inspector-panel" hidden>
+      <div class="insp-head">
+        <span>INSPECTOR</span>
+        <span id="cam-readout" class="mono dim">0° / 24°</span>
       </div>
-
-      <div class="hero-visual" aria-label="Interactive Harbors workbench preview">
-        <div class="terminal-card">
-          <div class="terminal-bar">
-            <div class="window-dots" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-            <span class="terminal-title">harbors · local-first workbench</span>
-            <span class="terminal-state">READY</span>
-          </div>
-          <div class="terminal-body">
-            <div class="node-tabs" role="tablist" aria-label="Agents">
-              <button class="node-tab active" role="tab" aria-selected="true" data-agent="claude">Claude Code</button>
-              <button class="node-tab" role="tab" aria-selected="false" data-agent="codex">Codex</button>
-              <button class="node-tab" role="tab" aria-selected="false" data-agent="agy">Antigravity</button>
-              <button class="node-tab" role="tab" aria-selected="false" data-agent="acp">ACP</button>
-            </div>
-            <div class="terminal-screen" id="agent-screen">
-              <div class="term-line"><span class="prompt">$</span> harbors attach --host local --worktree feat/workbench</div>
-              <div class="term-line dim">connected · persistent pty · sqlite state ready</div>
-              <div class="term-line"><span class="tag tag-cyan">agent</span> Claude Code session attached</div>
-              <div class="term-line dim">isolated git worktree · zero terminal clutter</div>
-            </div>
-            <div class="terminal-footer">
-              <span>multi-host</span>
-              <span>git worktree</span>
-              <span>persistent tty</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="building" class="section">
-      <div class="section-head">
-        <span class="eyebrow">01 / BUILDING</span>
-        <h2>What I'm Building</h2>
-      </div>
-      <div class="card-grid card-grid-2">
-        <a class="card card-featured" href="https://github.com/itharbors/harbors" target="_blank" rel="noreferrer">
-          <div class="card-top">
-            <span class="card-badge">FLAGSHIP</span>
-            <span class="arrow">↗</span>
-          </div>
-          <h3>itharbors / harbors</h3>
-          <p>
-            Local-first, multi-host workbench for coding agents (Claude Code, Codex, Antigravity, ACP)
-            and persistent terminals, with isolated Git worktree workflows and modular extensions.
-          </p>
-          <div class="tag-row">
-            <span>TypeScript</span>
-            <span>Node.js</span>
-            <span>SQLite</span>
-            <span>Local-First</span>
-          </div>
-        </a>
-
-        <a class="card" href="https://github.com/itharbors" target="_blank" rel="noreferrer">
-          <div class="card-top">
-            <span class="card-badge badge-muted">ORGANIZATION</span>
-            <span class="arrow">↗</span>
-          </div>
-          <h3>itharbors</h3>
-          <p>
-            My organization housing Harbors, <code>agent-tools</code>, <code>ui</code>,
-            <code>workflow</code>, and supporting developer tooling designed for clean composition.
-          </p>
-          <div class="tag-row">
-            <span>agent-tools</span>
-            <span>ui</span>
-            <span>workflow</span>
-            <span>module</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <section id="opensource" class="section">
-      <div class="section-head">
-        <span class="eyebrow">02 / ECOSYSTEM</span>
-        <h2>Organizations &amp; Open Source Work</h2>
-      </div>
-      <div class="card-grid card-grid-2">
-        <article class="card card-static">
-          <div class="card-top">
-            <span class="card-badge badge-accent">LEAD DEVELOPER</span>
-          </div>
-          <h3>Cocos Creator 3.x Tooling</h3>
-          <p>
-            Led development of the editor and developer tooling ecosystem, focusing on asset pipelines,
-            extensible inspector/gizmo workflows, and day-to-day creator productivity.
-          </p>
-          <div class="tag-row">
-            <span>Editor Tooling</span>
-            <span>Extension System</span>
-            <span>Workflows</span>
-          </div>
-        </article>
-
-        <a class="card" href="https://github.com/cocos" target="_blank" rel="noreferrer">
-          <div class="card-top">
-            <span class="card-badge badge-muted">CONTRIBUTOR</span>
-            <span class="arrow">↗</span>
-          </div>
-          <h3>cocos</h3>
-          <p>
-            Contributed to core engine and documentation repositories, including
-            <code>cocos-engine</code> and <code>cocos-docs</code>.
-          </p>
-          <div class="tag-row">
-            <span>cocos-engine</span>
-            <span>cocos-docs</span>
-          </div>
-        </a>
-
-        <a class="card" href="https://github.com/cocos2d" target="_blank" rel="noreferrer">
-          <div class="card-top">
-            <span class="card-badge badge-muted">MEMBER</span>
-            <span class="arrow">↗</span>
-          </div>
-          <h3>cocos2d / cocos2d-x</h3>
-          <p>
-            Member &amp; contributor across <code>cocos2d-html5</code> and <code>cocos2d-x</code>
-            engine and tooling repositories.
-          </p>
-          <div class="tag-row">
-            <span>cocos2d-html5</span>
-            <span>cocos2d-x</span>
-          </div>
-        </a>
-
-        <a class="card" href="https://github.com/electron-utils" target="_blank" rel="noreferrer">
-          <div class="card-top">
-            <span class="card-badge badge-muted">MEMBER</span>
-            <span class="arrow">↗</span>
-          </div>
-          <h3>electron-utils</h3>
-          <p>
-            Member &amp; contributor to utilities built for Electron desktop and editor developers.
-          </p>
-          <div class="tag-row">
-            <span>Electron</span>
-            <span>Developer Utilities</span>
-          </div>
-        </a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© <span id="year"></span> Sijie Wang (VisualSJ) · Xiamen, China</span>
-      <div class="footer-links">
-        <a href="https://github.com/VisualSJ" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://github.com/itharbors" target="_blank" rel="noreferrer">itharbors</a>
-        <a href="https://github.com/itharbors/harbors" target="_blank" rel="noreferrer">Harbors</a>
+      <label class="insp-row">
+        <span>Orbit Speed</span>
+        <input id="ctrl-speed" type="range" min="0" max="2.5" step="0.05" value="0.45" />
+      </label>
+      <label class="insp-row">
+        <span>FOV</span>
+        <input id="ctrl-fov" type="range" min="420" max="1050" step="10" value="680" />
+      </label>
+      <div class="insp-toggles">
+        <button id="tog-wire" class="tog-btn" type="button">Wireframe</button>
+        <button id="tog-grid" class="tog-btn active" type="button">Grid</button>
+        <button id="tog-glow" class="tog-btn active" type="button">Glow</button>
       </div>
     </div>
-  </footer>
+
+    <div class="dock-bar">
+      <button class="dock-btn active" data-view="persp" type="button">Persp</button>
+      <button class="dock-btn" data-view="top" type="button">Top</button>
+      <button class="dock-btn" data-view="front" type="button">Front</button>
+      <button class="dock-btn" data-view="reset" type="button">Reset</button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button id="insp-toggle" class="dock-btn" type="button">Inspector</button>
+    </div>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="node-tip" class="node-tip" hidden></div>
 
   <!-- Command Palette -->
   <div id="cmd-backdrop" class="cmd-backdrop" hidden>
     <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
       <div class="cmd-input-wrap">
-        <span class="prompt">›</span>
-        <input id="cmd-input" type="text" placeholder="Search links or actions..." autocomplete="off" />
+        <span class="cmd-prompt">›</span>
+        <input id="cmd-input" type="text" placeholder="Focus node, snap view, or run action..." autocomplete="off" />
         <kbd>ESC</kbd>
       </div>
       <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
